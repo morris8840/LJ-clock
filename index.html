@@ -879,7 +879,8 @@
       await loadWallet();
       show('');
       const qt = new URLSearchParams(location.search).get('type');
-      if (walInfo && walInfo.canAdd) setWalTab(qt === 'collect' ? 'collect' : qt === 'count' ? 'count' : 'spend');
+      if (walInfo && walInfo.canAdd) setWalTab(walInfo.needOpening ? 'count' : qt === 'collect' ? 'collect' : qt === 'count' ? 'count' : 'spend');
+      if (walInfo && walInfo.canAdd && walInfo.needOpening) show('第一次使用：請先填你現在身上有多少公司零用金，當作期初金額。');
       if (qt === 'count') $('walReal').focus();
     } catch (e) {
       show('載入失敗，請關掉後重新開啟。', 'err');
