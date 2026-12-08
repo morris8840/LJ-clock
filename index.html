@@ -41,6 +41,54 @@
   .cell.sel { outline: 3px solid var(--brand); outline-offset: -3px; }
   #calDetail { margin-top: 12px; font-size: 16px; line-height: 1.6; text-align: left; white-space: pre-line; min-height: 24px; }
   .legend { font-size: 12px; color: var(--muted); margin-top: 8px; text-align: left; }
+  /* 零用金 */
+  #cash { text-align: left; }
+  .bal { background: #fff; border-radius: 12px; padding: 12px 14px; margin: 8px 0 14px; }
+  .bal b { font-size: 26px; }
+  .bal small { display: block; color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 4px; }
+  .warn { background: #fdecec; color: var(--brand); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-weight: bold; }
+  .types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+  .types button { padding: 12px 0; font-size: 17px; background: #fff; color: #333; border: 1px solid #ccc; }
+  .types button.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .lbl { font-size: 15px; color: var(--muted); margin: 10px 0 4px; display: block; }
+  #cashNote { width: 100%; font-size: 18px; padding: 10px; border: 1px solid #ccc; border-radius: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chips span { background: #fff; border: 1px solid #ddd; border-radius: 16px; padding: 5px 10px; font-size: 14px; cursor: pointer; }
+  table.bills { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; margin-top: 4px; }
+  .bills th { font-size: 13px; color: var(--muted); font-weight: normal; padding: 6px 2px; background: #fafafa; }
+  .bills td { padding: 5px 2px; border-top: 1px solid #eee; text-align: center; font-size: 16px; }
+  .bills td.d { font-weight: bold; text-align: right; padding-right: 8px; white-space: nowrap; }
+  .bills td.have { color: var(--muted); font-size: 13px; }
+  .step { display: inline-flex; align-items: center; gap: 2px; }
+  .step button { width: 30px; padding: 6px 0; font-size: 18px; border-radius: 8px; background: #eee; color: #333; }
+  .step input { width: 42px; font-size: 17px; text-align: center; border: 1px solid #ccc; border-radius: 6px; padding: 5px 0; }
+  .sum { font-size: 20px; margin: 12px 0; text-align: center; }
+  .recent { font-size: 14px; line-height: 1.7; color: #444; margin-top: 18px; }
+  .recent .neg { color: var(--brand); } .recent .pos { color: var(--ok); }
+  .wbox { display: flex; align-items: center; gap: 8px; background: #eef4fb; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; font-size: 16px; }
+  .wbox input { width: 22px; height: 22px; }
+  .txt { width: 100%; font-size: 18px; padding: 10px; border: 1px solid #ccc; border-radius: 10px; }
+  #wallet { text-align: left; }
+  #walAmt { font-size: 26px; }
+  .count { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .count input { width: 120px; font-size: 18px; padding: 8px; border: 1px solid #ccc; border-radius: 8px; }
+  .count button { width: auto; padding: 10px 18px; font-size: 17px; }
+  .txt.big { font-size: 26px; }
+  .pick { position: relative; }
+  .plist { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; background: #fff; border: 1px solid #ccc; border-radius: 10px; box-shadow: 0 4px 12px rgba(0,0,0,.15); max-height: 320px; overflow: auto; }
+  .pitem { padding: 10px 12px; border-bottom: 1px solid #eee; font-size: 16px; cursor: pointer; }
+  .pitem span { color: var(--muted); font-size: 13px; }
+  .pitem.typed { color: #1f5fa8; font-size: 15px; }
+  .chips span.on { background: var(--brand); color: #fff; border-color: var(--brand); }
+  .chips.pend span { background: #fff7e6; border-color: #f0c36d; }
+  .chips.pend span.on { background: #e8a33d; color: #fff; }
+  .rline { padding: 3px 0; }
+  .rline .fix { margin-left: 8px; color: #1f5fa8; text-decoration: underline; font-size: 13px; cursor: pointer; }
+  .rline .tag { margin-left: 6px; font-size: 12px; color: #999; border: 1px solid #ccc; border-radius: 8px; padding: 0 5px; }
+  .types.three { grid-template-columns: 1.3fr 1.2fr 1fr; }
+  .types.three button { font-size: 16px; padding: 12px 0; }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+  .row2 button { margin-top: 0; padding: 12px; font-size: 18px; }
 </style>
 </head>
 <body>
@@ -61,7 +109,95 @@
     <div id="calDetail"></div>
     <button id="pickBtn" hidden>確定</button>
   </section>
-  <p style="margin-top:32px;font-size:12px;color:#aaa">打卡頁版本 10</p>
+  <section id="cash" hidden>
+    <div class="bal">零用金結餘　<b id="cashBal">—</b> 元<small id="cashHave"></small></div>
+    <div class="warn" id="cashWarn" hidden></div>
+    <div id="cashForm">
+      <div class="types" id="cashTypes">
+        <button data-t="收入" class="on">收入</button><button data-t="支出">支出</button><button data-t="換錢">換錢</button><button data-t="上繳">上繳老闆</button>
+      </div>
+      <label class="wbox" id="cashWalletBox" hidden><input type="checkbox" id="cashWallet"><span id="cashWalletLbl"></span></label>
+      <div class="types three" id="incTypes" hidden>
+        <button data-i="walk" class="on">🏪 門市現金客</button><button data-i="cust">🏢 客戶帳款</button><button data-i="other">其他收入</button>
+      </div>
+      <div id="custBox" hidden>
+        <div id="pendBox" hidden><label class="lbl">宏德代收、還沒銷帳的帳款（點一下就銷帳）</label><div class="chips pend" id="pendChips"></div></div>
+        <label class="lbl" for="custInput">客戶（正航客戶快選，找不到就直接打字）</label>
+        <div class="pick"><input id="custInput" class="txt" placeholder="打名稱或編號，例如：廷豐、JR-404" autocomplete="off"><div class="plist" id="custList" hidden></div></div>
+      </div>
+      <div id="catBox" hidden><label class="lbl">科目（必選）</label><div class="chips cats" id="catChips"></div></div>
+      <label class="lbl" for="cashNote" id="cashNoteLbl">來源（說明）</label>
+      <input id="cashNote" class="txt" maxlength="40" placeholder="例如：自取客">
+      <label class="lbl" id="cashHint">鈔票、零錢張數</label>
+      <table class="bills">
+        <thead><tr><th>面額</th><th id="cashInH">收進</th><th id="cashOutH">找出</th><th>錢箱有</th></tr></thead>
+        <tbody id="cashRows"></tbody>
+      </table>
+      <div class="sum" id="cashSum">金額 0 元</div>
+      <button id="cashPhotoBtn" class="second" hidden>📷 拍收據</button>
+      <input id="cashCam" type="file" accept="image/*" capture="environment">
+      <img id="cashPrev" alt="" hidden>
+      <button id="cashGo" style="margin-top:14px">登記</button>
+      <button id="countOpen" class="second">🧮 盤點錢箱</button>
+    </div>
+    <div id="countBox" hidden>
+      <div class="bal"><b style="font-size:18px">🧮 盤點錢箱</b><small>請實際點一次錢箱，每種面額填張數（沒有就填 0），系統會和帳上比對。</small></div>
+      <table class="bills">
+        <thead><tr><th>面額</th><th>實際張數</th><th>帳上</th></tr></thead>
+        <tbody id="countRows"></tbody>
+      </table>
+      <div class="sum" id="countSum"></div>
+      <button id="countGo">送出盤點</button>
+      <button id="countBack" class="second">返回登記</button>
+    </div>
+    <div id="fixBox" class="bal" hidden>
+      <b id="fixTitle"></b><small>不會刪掉原本那筆，會加一筆反向紀錄，並通知老闆。</small>
+      <input id="fixReason" class="txt" maxlength="40" placeholder="更正原因，例如：金額打錯" style="margin-top:8px">
+      <div class="row2"><button id="fixGo">確定更正</button><button id="fixCancel" class="second">取消</button></div>
+    </div>
+    <div class="recent" id="cashRecent"></div>
+  </section>
+  <section id="wallet" hidden>
+    <div class="bal"><span id="walName"></span>錢包結餘　<b id="walBal">—</b> 元<small>會計撥給你的零用金，付油錢、運費等用。</small></div>
+    <div class="types" id="walTabs" style="grid-template-columns:repeat(3,1fr)">
+      <button data-w="spend" class="on">登記支出</button><button data-w="collect">收到帳款</button><button data-w="count">對帳</button>
+    </div>
+    <div id="walSpend">
+      <label class="lbl" for="walAmt">金額（元）</label>
+      <input id="walAmt" class="txt big" type="number" inputmode="numeric" placeholder="例如 350">
+      <label class="lbl">科目（必選）</label>
+      <div class="chips cats" id="walCats"></div>
+      <label class="lbl" for="walNote">用途（付給誰、買什麼）</label>
+      <input id="walNote" class="txt" maxlength="40" placeholder="例如：中油加油、新竹運費">
+    </div>
+    <div id="walCollect" hidden>
+      <div class="bal" style="background:#fff7e6">收到客戶的錢先在這裡登記，再交給曾怡菁，她點選後就銷帳。<b style="font-size:15px;display:block">這筆不會算進你的錢包。</b></div>
+      <label class="lbl" for="walCust">客戶（正航客戶快選，找不到就直接打字）</label>
+      <div class="pick"><input id="walCust" class="txt" placeholder="打名稱或編號，例如：廷豐" autocomplete="off"><div class="plist" id="walCustList" hidden></div></div>
+      <label class="lbl" for="walColAmt">收到金額（元）</label>
+      <input id="walColAmt" class="txt big" type="number" inputmode="numeric" placeholder="例如 8190">
+      <label class="lbl" for="walColNote">說明</label>
+      <input id="walColNote" class="txt" maxlength="40" placeholder="例如：11 月貨款">
+    </div>
+    <div id="walPhotoBox">
+      <button id="walPhotoBtn" class="second">📷 拍收據</button>
+      <input id="walCam" type="file" accept="image/*" capture="environment">
+      <img id="walPrev" alt="" hidden>
+      <button id="walGo" style="margin-top:14px">登記支出</button>
+    </div>
+    <div class="bal" id="walCount" hidden>
+      <b style="font-size:17px">對帳：身上實際有多少零用金？</b><small>只算會計撥給你的零用金，不含還沒交的客戶帳款。</small>
+      <div class="count" style="margin-top:8px"><input id="walReal" type="number" inputmode="numeric" placeholder="金額"> 元 <button id="walCountGo" class="second" style="margin-top:0">回報</button></div>
+    </div>
+    <div id="walFixBox" class="bal" hidden>
+      <b id="walFixTitle"></b>
+      <input id="walFixReason" class="txt" maxlength="40" placeholder="更正原因，例如：金額打錯" style="margin-top:8px">
+      <div class="row2"><button id="walFixGo">確定更正</button><button id="walFixCancel" class="second">取消</button></div>
+    </div>
+    <div class="recent" id="walPend"></div>
+    <div class="recent" id="walRecent"></div>
+  </section>
+  <p style="margin-top:32px;font-size:12px;color:#aaa">打卡頁版本 12</p>
 </main>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
@@ -412,10 +548,373 @@
   $('nextM').addEventListener('click', () => { calMonth = shiftMonth(calMonth, 1); renderCal(); });
   $('pickBtn').addEventListener('click', pickDate);
 
+  // ── 零用金登記（網址有 ?mode=cash；&type=upload 直接選「上繳老闆」、&type=count 直接盤點）──
+  const CASH_TEXT = {
+    收入: { note: '來源（說明）', ph: '例如：自取客、11 月貨款', in: '收進', out: '找出', hint: '收進錢箱的填「收進」，找給客人的填「找出」' },
+    支出: { note: '用途（付給誰、買什麼）', ph: '例如：大榮運費、工讀生薪水', in: '找回', out: '付出', hint: '從錢箱拿出去的填「付出」，對方找回來的填「找回」' },
+    換錢: { note: '說明', ph: '換錢', in: '換進', out: '換出', hint: '換進來的填「換進」，換出去的填「換出」，前後金額要一樣' },
+    上繳: { note: '說明', ph: '銘傳(上繳)', in: '放回', out: '交給老闆', hint: '交給老闆的張數填「交給老闆」，預設 1000 元 10 張' },
+  };
+  let cashInfo = null, cashType = '收入', cashCat = '', cashCust = '', cashPend = null, cashPhoto = '', fixRow = 0;
+  const cashIn = [], cashOut = [], countIn = [];
+  const fmt = (n) => Number(n).toLocaleString();
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+
+  /** 客戶快選：打字過濾正航客戶，點選帶入；找不到就用打的字 */
+  function customerPicker(input, list, getCustomers, onPick) {
+    const render = () => {
+      const q = input.value.trim().toLowerCase();
+      list.innerHTML = '';
+      if (!q) { list.hidden = true; onPick(null, ''); return; }
+      const hits = getCustomers().filter((c) => (c.code + ' ' + c.name + ' ' + c.full).toLowerCase().indexOf(q) !== -1).slice(0, 8);
+      hits.forEach((c) => {
+        const item = el('div', 'pitem');
+        item.append(el('b', '', c.name), el('span', '', '　' + c.code + (c.full && c.full !== c.name ? '｜' + c.full : '')));
+        item.onmousedown = (e) => { e.preventDefault(); input.value = c.name; list.hidden = true; onPick(c, c.name); };
+        list.appendChild(item);
+      });
+      const typed = el('div', 'pitem typed', '用「' + input.value.trim() + '」（不在正航客戶清單）');
+      typed.onmousedown = (e) => { e.preventDefault(); list.hidden = true; onPick(null, input.value.trim()); };
+      list.appendChild(typed);
+      list.hidden = false;
+      onPick(null, input.value.trim());
+    };
+    input.addEventListener('input', render);
+    input.addEventListener('focus', render);
+    input.addEventListener('blur', () => setTimeout(() => { list.hidden = true; }, 150));
+  }
+
+  function cashNet() {
+    return cashInfo.denoms.map((d, i) => (Number(cashIn[i].value) || 0) - (Number(cashOut[i].value) || 0));
+  }
+  function cashUpdate() {
+    const net = cashNet();
+    const amount = net.reduce((s, c, i) => s + c * cashInfo.denoms[i], 0);
+    $('cashSum').innerHTML = '';
+    const t = el('span', amount < 0 ? 'err' : amount > 0 ? 'ok' : '', '金額 ' + (amount > 0 ? '+' : '') + fmt(amount) + ' 元' +
+      (cashInfo.full ? '　→　結餘 ' + fmt(cashInfo.balance + amount) + ' 元' : ''));
+    $('cashSum').appendChild(t);
+    if (cashPend && amount && amount !== cashPend.amount) $('cashSum').appendChild(el('div', 'err', '和宏德登記的 ' + fmt(cashPend.amount) + ' 元不一樣，送出會通知老闆'));
+    if (cashType === '支出' && !(!$('cashWalletBox').hidden && $('cashWallet').checked) && -amount > cashInfo.approveOver) {
+      $('cashSum').appendChild(el('div', 'err', '超過 ' + fmt(cashInfo.approveOver) + ' 元，送出後要等老闆核准才會登記'));
+    }
+  }
+  function renderCats() {
+    const box = $('catChips'); box.innerHTML = '';
+    cashInfo.cats.forEach((c) => {
+      const s = el('span', c === cashCat ? 'on' : '', c);
+      s.onclick = () => { cashCat = c; renderCats(); };
+      box.appendChild(s);
+    });
+  }
+  function clearPend() {
+    cashPend = null;
+    document.querySelectorAll('#pendChips span').forEach((s) => s.classList.remove('on'));
+  }
+  function setCashType(t) {
+    cashType = t;
+    document.querySelectorAll('#cashTypes button').forEach((b) => b.classList.toggle('on', b.dataset.t === t));
+    const x = CASH_TEXT[t];
+    $('cashNoteLbl').textContent = x.note; $('cashNote').placeholder = x.ph;
+    $('cashInH').textContent = x.in; $('cashOutH').textContent = x.out; $('cashHint').textContent = '鈔票、零錢張數：' + x.hint;
+    cashIn.forEach((e) => { e.value = ''; }); cashOut.forEach((e) => { e.value = ''; });
+    const short = cashInfo.driver.slice(-2);
+    $('cashWallet').checked = false;
+    $('cashWalletBox').hidden = t !== '支出';
+    $('cashWalletLbl').textContent = t === '支出'
+      ? '撥給' + short + '錢包（' + short + '目前 ' + fmt(cashInfo.walletBalance) + ' 元）'
+      : short + '退回零用金（從' + short + '錢包扣掉）';
+    if (!cashInfo.full) $('cashWalletBox').hidden = true;
+    $('incTypes').hidden = t !== '收入';
+    $('custBox').hidden = true;
+    $('catBox').hidden = t !== '支出';
+    $('cashPhotoBtn').hidden = t !== '支出';
+    cashCat = ''; renderCats(); cashCust = ''; $('custInput').value = ''; clearPend();
+    $('cashNote').value = t === '上繳' ? cashInfo.uploadNote : t === '換錢' ? '換錢' : '';
+    if (t === '上繳') cashOut[0].value = cashInfo.upload / 1000;
+    if (t === '收入') setIncMode(cashInfo.pending.length && new URLSearchParams(location.search).get('type') === 'collect' ? 'cust' : 'walk');
+    cashUpdate();
+  }
+  /** 收入：門市現金客（最常見，預設、不用打字）／客戶帳款（正航快選、銷宏德代收）／其他收入（含宏德退回零用金） */
+  let incMode = 'walk';
+  function setIncMode(m) {
+    incMode = m;
+    document.querySelectorAll('#incTypes button').forEach((b) => b.classList.toggle('on', b.dataset.i === m));
+    $('custBox').hidden = m !== 'cust';
+    $('pendBox').hidden = m !== 'cust' || !cashInfo.pending.length;
+    $('cashWallet').checked = false;
+    $('cashWalletBox').hidden = m !== 'other' || !cashInfo.full;
+    cashCust = ''; $('custInput').value = ''; clearPend();
+    $('cashNoteLbl').textContent = m === 'walk' ? '說明（門市自取客人付的錢）' : m === 'cust' ? '來源（說明）' : '來源（誰付的錢、為什麼）';
+    $('cashNote').value = m === 'walk' ? '自取客' : '';
+    $('cashNote').placeholder = m === 'other' ? '例如：網友補運費' : '例如：11 月貨款';
+    cashUpdate();
+  }
+  document.querySelectorAll('#incTypes button').forEach((b) => b.addEventListener('click', () => setIncMode(b.dataset.i)));
+  function stepper(onChange) {
+    const box = el('span', 'step');
+    const minus = el('button', '', '−'); minus.type = 'button';
+    const input = el('input'); input.type = 'number'; input.inputMode = 'numeric'; input.min = '0'; input.placeholder = '0';
+    const plus = el('button', '', '+'); plus.type = 'button';
+    minus.onclick = () => { input.value = Math.max(0, (Number(input.value) || 0) - 1) || ''; onChange(); };
+    plus.onclick = () => { input.value = (Number(input.value) || 0) + 1; onChange(); };
+    input.oninput = onChange;
+    box.append(minus, input, plus);
+    return { box, input };
+  }
+  function unit(i) { return i < 3 ? ' 張' : ' 枚'; }
+  function renderCash() {
+    // 結餘、張數、宏德錢包、上繳、盤點只給老闆和曾怡菁；其他人只能登記
+    const full = cashInfo.full;
+    document.querySelector('#cash > .bal').hidden = !full;
+    document.querySelector('#cashTypes [data-t="上繳"]').hidden = !full;
+    $('cashTypes').style.gridTemplateColumns = full ? '' : 'repeat(3, 1fr)';
+    $('countOpen').hidden = !full;
+    document.querySelectorAll('#cash .bills th:last-child').forEach((x) => { x.hidden = !full; });
+    if (!full) {
+      $('cashWarn').hidden = true;
+      const tb = $('cashRows'); tb.innerHTML = ''; cashIn.length = 0; cashOut.length = 0;
+      cashInfo.denoms.forEach((d) => {
+        const tr = el('tr');
+        const a = stepper(cashUpdate), b = stepper(cashUpdate);
+        cashIn.push(a.input); cashOut.push(b.input);
+        const c1 = el('td', 'd', d + ' 元'), c2 = el('td'), c3 = el('td');
+        c2.appendChild(a.box); c3.appendChild(b.box); tr.append(c1, c2, c3); tb.appendChild(tr);
+      });
+      renderRecent();
+      return;
+    }
+    $('cashBal').textContent = fmt(cashInfo.balance);
+    $('cashHave').textContent = cashInfo.denoms.map((d, i) => d + '×' + cashInfo.counts[i]).join('　') + '　｜　' + cashInfo.driver.slice(-2) + '錢包 ' + fmt(cashInfo.walletBalance) + ' 元';
+    $('cashWarn').hidden = !cashInfo.needUpload;
+    $('cashWarn').textContent = '⚠️ 結餘超過 ' + fmt(cashInfo.limit) + ' 元，請上繳 ' + fmt(cashInfo.upload) + ' 元給老闆，交完選「上繳老闆」登記。';
+    const tbody = $('cashRows'); tbody.innerHTML = '';
+    cashIn.length = 0; cashOut.length = 0;
+    cashInfo.denoms.forEach((d, i) => {
+      const tr = el('tr');
+      const a = stepper(cashUpdate), b = stepper(cashUpdate);
+      cashIn.push(a.input); cashOut.push(b.input);
+      const td = (cls, child) => { const c = el('td', cls); if (typeof child === 'string') c.textContent = child; else c.appendChild(child); tr.appendChild(c); };
+      td('d', d + ' 元'); td('', a.box); td('', b.box); td('have', cashInfo.counts[i] + unit(i));
+      tbody.appendChild(tr);
+    });
+    const ctb = $('countRows'); ctb.innerHTML = ''; countIn.length = 0;
+    cashInfo.denoms.forEach((d, i) => {
+      const tr = el('tr');
+      const a = stepper(countUpdate); countIn.push(a.input);
+      const c1 = el('td', 'd', d + ' 元'), c2 = el('td'), c3 = el('td', 'have', cashInfo.counts[i] + unit(i));
+      c2.appendChild(a.box); tr.append(c1, c2, c3); ctb.appendChild(tr);
+    });
+    const pc = $('pendChips'); pc.innerHTML = '';
+    cashInfo.pending.forEach((p) => {
+      const s = el('span', '', p.date + ' ' + p.customer + ' ' + fmt(p.amount) + ' 元');
+      s.onclick = () => {
+        clearPend(); s.classList.add('on'); cashPend = p;
+        cashCust = p.code; $('custInput').value = p.customer; $('cashNote').value = p.customer + '帳款(' + p.who.slice(-2) + '收)';
+        cashUpdate();
+      };
+      pc.appendChild(s);
+    });
+    renderRecent();
+  }
+  function renderRecent() {
+    const rec = $('cashRecent'); rec.innerHTML = cashInfo.full ? '<b>最近紀錄</b>' : '<b>我最近登記的</b>';
+    cashInfo.recent.forEach((r) => {
+      const line = el('div', 'rline');
+      const amt = el('span', r.amount < 0 ? 'neg' : 'pos', (r.amount > 0 ? '+' : '') + fmt(r.amount));
+      line.append(r.date + '　', amt, '　' + r.note + (r.cat ? '［' + r.cat + '］' : '') + (r.who ? '（' + r.who + '）' : ''));
+      if (r.corrected) line.appendChild(el('span', 'tag', '已更正'));
+      if (r.canCorrect) {
+        const b = el('a', 'fix', '更正');
+        b.onclick = () => { fixRow = r.row; $('fixTitle').textContent = '更正：' + r.date + ' ' + r.note + ' ' + fmt(r.amount) + ' 元'; $('fixReason').value = ''; $('fixBox').hidden = false; $('fixBox').scrollIntoView(); };
+        line.appendChild(b);
+      }
+      rec.appendChild(line);
+    });
+  }
+  function countActual() { return countIn.map((e) => (e.value === '' ? NaN : Number(e.value))); }
+  function countUpdate() {
+    const a = countActual();
+    const filled = a.filter((x) => !isNaN(x)).length;
+    const total = a.reduce((s, c, i) => s + (isNaN(c) ? 0 : c * cashInfo.denoms[i]), 0);
+    $('countSum').textContent = '已填 ' + filled + '/7 種，實際合計 ' + fmt(total) + ' 元（帳上 ' + fmt(cashInfo.balance) + ' 元）';
+  }
+  function showCount(on) {
+    $('cashForm').hidden = on; $('countBox').hidden = !on;
+    if (on) { countIn.forEach((e) => { e.value = ''; }); countUpdate(); window.scrollTo(0, 0); }
+  }
+  async function loadCash(keepType) {
+    cashInfo = await callSystem({ action: 'cashInfo' });
+    if (!cashInfo.ok) { $('cash').hidden = true; return show(cashInfo.message, 'err'); }
+    renderCash();
+    const qt = new URLSearchParams(location.search).get('type');
+    setCashType(keepType || (qt === 'upload' && cashInfo.full ? '上繳' : '收入'));
+  }
+  async function cashCall(payload, btn, after) {
+    btn.disabled = true;
+    show('正在送出…');
+    try {
+      const r = await callSystem(payload);
+      show(r.message, r.ok ? 'ok' : 'err');
+      if (r.ok) { await after(); window.scrollTo(0, 0); }
+    } catch (e) {
+      show('網路太慢，請看最近紀錄有沒有這筆，沒有再按一次。', 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  function submitCash() {
+    const wallet = !$('cashWalletBox').hidden && $('cashWallet').checked;
+    cashCall({
+      action: 'cashAdd', type: cashType, note: $('cashNote').value.trim() || (cashType === '收入' && $('custInput').value.trim() ? $('custInput').value.trim() + '帳款' : ''),
+      counts: cashNet(), wallet, cat: cashCat, customer: cashCust, pendingId: cashPend ? cashPend.id : '', photo: cashPhoto,
+    }, $('cashGo'), async () => {
+      $('cashNote').value = ''; cashPhoto = ''; $('cashPrev').hidden = true; $('cashPhotoBtn').textContent = '📷 拍收據';
+      await loadCash('收入');
+    });
+  }
+  async function startCash() {
+    document.querySelector('h1').textContent = '立隼企業 零用金';
+    ['kind', 'clock', 'go'].forEach((id) => { $(id).hidden = true; });
+    $('cash').hidden = false;
+    $('cash').parentNode.insertBefore($('status'), $('cash').nextSibling);
+    show('載入中…');
+    try {
+      await loadCash();
+      show('');
+      if (cashInfo.full && new URLSearchParams(location.search).get('type') === 'count') showCount(true);
+    } catch (e) {
+      show('載入失敗，請關掉後重新開啟。', 'err');
+    }
+  }
+  document.querySelectorAll('#cashTypes button').forEach((b) => b.addEventListener('click', () => setCashType(b.dataset.t)));
+  $('cashGo').addEventListener('click', submitCash);
+  $('cashWallet').addEventListener('change', () => {
+    const short = cashInfo.driver.slice(-2);
+    if ($('cashWallet').checked) $('cashNote').value = cashType === '支出' ? short + '零用金' : short + '退回零用金';
+    $('catBox').hidden = cashType !== '支出' || $('cashWallet').checked;
+    cashUpdate();
+  });
+  customerPicker($('custInput'), $('custList'), () => cashInfo.customers, (c, text) => {
+    if (cashPend && text !== cashPend.customer) clearPend();
+    cashCust = c ? c.code : '';
+    if (c) $('cashNote').value = c.name + '帳款';
+    else if (!cashPend && text) $('cashNote').value = text + '帳款';
+  });
+  $('cashPhotoBtn').addEventListener('click', () => $('cashCam').click());
+  $('cashCam').addEventListener('change', async () => {
+    const file = $('cashCam').files[0];
+    if (!file) return;
+    try { cashPhoto = await shrinkPhoto(file); $('cashPrev').src = cashPhoto; $('cashPrev').hidden = false; $('cashPhotoBtn').textContent = '📷 重拍收據'; }
+    catch (e) { show(e.message || '照片讀取失敗，請再拍一次', 'err'); }
+    $('cashCam').value = '';
+  });
+  $('countOpen').addEventListener('click', () => showCount(true));
+  $('countBack').addEventListener('click', () => showCount(false));
+  $('countGo').addEventListener('click', () => {
+    const a = countActual();
+    if (a.some((x) => isNaN(x))) return show('每種面額都要填（沒有就填 0）', 'err');
+    cashCall({ action: 'cashCount', counts: a }, $('countGo'), async () => { showCount(false); await loadCash('收入'); });
+  });
+  $('fixCancel').addEventListener('click', () => { $('fixBox').hidden = true; });
+  $('fixGo').addEventListener('click', () => {
+    cashCall({ action: 'cashCorrect', row: fixRow, reason: $('fixReason').value.trim() }, $('fixGo'), async () => { $('fixBox').hidden = true; await loadCash('收入'); });
+  });
+
+  // ── 司機錢包（網址有 ?mode=wallet；&type=collect 收到帳款、&type=count 對帳）──
+  let walInfo = null, walPhoto = '', walTab = 'spend', walCat = '', walCustCode = '', walFixRow = 0;
+  function renderWalCats() {
+    const box = $('walCats'); box.innerHTML = '';
+    walInfo.cats.forEach((c) => { const s = el('span', c === walCat ? 'on' : '', c); s.onclick = () => { walCat = c; renderWalCats(); }; box.appendChild(s); });
+  }
+  function setWalTab(t) {
+    walTab = t;
+    document.querySelectorAll('#walTabs button').forEach((b) => b.classList.toggle('on', b.dataset.w === t));
+    $('walSpend').hidden = t !== 'spend'; $('walCollect').hidden = t !== 'collect'; $('walCount').hidden = t !== 'count';
+    $('walPhotoBox').hidden = t === 'count';
+    $('walGo').textContent = t === 'collect' ? '登記收到帳款' : '登記支出';
+    $('walPhotoBtn').textContent = walPhoto ? '📷 重拍' : t === 'collect' ? '📷 拍收款單／簽收單' : '📷 拍收據';
+  }
+  function renderWallet() {
+    $('walName').textContent = walInfo.driver.slice(-2);
+    $('walBal').textContent = fmt(walInfo.balance);
+    $('walTabs').hidden = !walInfo.canAdd;
+    if (!walInfo.canAdd) { ['walSpend', 'walCollect', 'walCount', 'walPhotoBox'].forEach((id) => { $(id).hidden = true; }); }
+    renderWalCats();
+    const pend = $('walPend'); pend.innerHTML = '';
+    if (walInfo.pending.length) {
+      pend.appendChild(el('b', '', '還沒交給會計的帳款'));
+      walInfo.pending.forEach((p) => pend.appendChild(el('div', 'rline', p.date + '　' + p.customer + '　' + fmt(p.amount) + ' 元')));
+    }
+    const rec = $('walRecent'); rec.innerHTML = '<b>最近紀錄</b>';
+    walInfo.recent.forEach((r) => {
+      const line = el('div', 'rline');
+      const amt = el('span', r.amount < 0 ? 'neg' : 'pos', r.type === '對帳' ? '對帳' : (r.amount > 0 ? '+' : '') + fmt(r.amount));
+      line.append(r.date + '　', amt, '　' + r.note + (r.cat ? '［' + r.cat + '］' : '') + (r.photo ? ' 📎' : ''));
+      if (r.corrected) line.appendChild(el('span', 'tag', '已更正'));
+      if (r.canCorrect) {
+        const b = el('a', 'fix', '更正');
+        b.onclick = () => { walFixRow = r.row; $('walFixTitle').textContent = '更正：' + r.date + ' ' + r.note + ' ' + fmt(-r.amount) + ' 元'; $('walFixReason').value = ''; $('walFixBox').hidden = false; $('walFixBox').scrollIntoView(); };
+        line.appendChild(b);
+      }
+      rec.appendChild(line);
+    });
+  }
+  async function loadWallet() {
+    walInfo = await callSystem({ action: 'walletInfo' });
+    if (!walInfo.ok) { $('wallet').hidden = true; return show(walInfo.message, 'err'); }
+    renderWallet();
+  }
+  function walReset() {
+    ['walAmt', 'walNote', 'walReal', 'walCust', 'walColAmt', 'walColNote', 'walFixReason'].forEach((id) => { $(id).value = ''; });
+    walPhoto = ''; walCat = ''; walCustCode = ''; $('walPrev').hidden = true; $('walFixBox').hidden = true;
+  }
+  async function startWallet() {
+    document.querySelector('h1').textContent = '立隼企業 司機錢包';
+    ['kind', 'clock', 'go'].forEach((id) => { $(id).hidden = true; });
+    $('wallet').hidden = false;
+    $('wallet').parentNode.insertBefore($('status'), $('wallet').nextSibling);
+    show('載入中…');
+    try {
+      await loadWallet();
+      show('');
+      const qt = new URLSearchParams(location.search).get('type');
+      if (walInfo && walInfo.canAdd) setWalTab(qt === 'collect' ? 'collect' : qt === 'count' ? 'count' : 'spend');
+      if (qt === 'count') $('walReal').focus();
+    } catch (e) {
+      show('載入失敗，請關掉後重新開啟。', 'err');
+    }
+  }
+  document.querySelectorAll('#walTabs button').forEach((b) => b.addEventListener('click', () => setWalTab(b.dataset.w)));
+  customerPicker($('walCust'), $('walCustList'), () => walInfo.customers, (c) => { walCustCode = c ? c.code : ''; });
+  $('walPhotoBtn').addEventListener('click', () => $('walCam').click());
+  $('walCam').addEventListener('change', async () => {
+    const file = $('walCam').files[0];
+    if (!file) return;
+    try { walPhoto = await shrinkPhoto(file); $('walPrev').src = walPhoto; $('walPrev').hidden = false; $('walPhotoBtn').textContent = '📷 重拍'; }
+    catch (e) { show(e.message || '照片讀取失敗，請再拍一次', 'err'); }
+    $('walCam').value = '';
+  });
+  $('walGo').addEventListener('click', () => {
+    const after = async () => { walReset(); await loadWallet(); setWalTab(walTab); };
+    if (walTab === 'collect') {
+      return cashCall({ action: 'walletCollect', customer: walCustCode, customerName: $('walCust').value.trim(), amount: Number($('walColAmt').value),
+        note: $('walColNote').value.trim(), photo: walPhoto }, $('walGo'), after);
+    }
+    cashCall({ action: 'walletAdd', amount: Number($('walAmt').value), cat: walCat, note: $('walNote').value.trim(), photo: walPhoto }, $('walGo'), after);
+  });
+  $('walCountGo').addEventListener('click', () => cashCall({ action: 'walletCount', amount: Number($('walReal').value) }, $('walCountGo'),
+    async () => { walReset(); await loadWallet(); setWalTab('spend'); }));
+  $('walFixCancel').addEventListener('click', () => { $('walFixBox').hidden = true; });
+  $('walFixGo').addEventListener('click', () => cashCall({ action: 'walletCorrect', row: walFixRow, reason: $('walFixReason').value.trim() }, $('walFixGo'),
+    async () => { walReset(); await loadWallet(); setWalTab(walTab); }));
+
   liff.init({ liffId: LIFF_ID }).then(() => {
     if (!liff.isLoggedIn()) return liff.login({ redirectUri: location.href });
     if (dutyId) return startDuty();
     if (calMode === 'leave' || calMode === 'calendar') return startCalendar();
+    if (calMode === 'cash') return startCash();
+    if (calMode === 'wallet') return startWallet();
     locate();
   }).catch(() => show('打卡頁啟動失敗，請從 LINE 官方帳號的按鈕開啟。', 'err'));
 </script>
