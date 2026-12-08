@@ -45,7 +45,7 @@
   #cash { text-align: left; }
   .bal { background: #fff; border-radius: 12px; padding: 12px 14px; margin: 8px 0 14px; }
   .bal b { font-size: 26px; }
-  .bal small { display: block; color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 4px; }
+  .bal small { white-space: pre-line; display: block; color: var(--muted); font-size: 13px; line-height: 1.6; margin-top: 4px; }
   .warn { background: #fdecec; color: var(--brand); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-weight: bold; }
   .types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
   .types button { padding: 12px 0; font-size: 17px; background: #fff; color: #333; border: 1px solid #ccc; }
@@ -162,13 +162,17 @@
     <div class="recent" id="cashRecent"></div>
   </section>
   <section id="wallet" hidden>
-    <div class="bal">倉管零用金結餘　<b id="walBal">—</b> 元<small>曾怡菁撥給倉管的零用金，付油錢、運費等用；超過 3,000 元，多的要交回曾怡菁。</small></div>
+    <div class="bal">倉管零用金結餘　<b id="walBal">—</b> 元<small id="walHave"></small><small>曾怡菁撥給倉管的零用金，付油錢、運費等用；超過 3,000 元，多的要交回曾怡菁。</small></div>
     <div class="types" id="walTabs" style="grid-template-columns:repeat(3,1fr)">
       <button data-w="spend" class="on">登記支出</button><button data-w="collect">收到帳款</button><button data-w="count">對帳</button>
     </div>
     <div id="walSpend">
-      <label class="lbl" for="walAmt">金額（元）</label>
-      <input id="walAmt" class="txt big" type="number" inputmode="numeric" placeholder="例如 350">
+      <label class="lbl">付了幾張鈔票、零錢（對方有找錢就填「找回」）</label>
+      <table class="bills">
+        <thead><tr><th>面額</th><th>找回</th><th>付出</th><th>身上有</th></tr></thead>
+        <tbody id="walRows"></tbody>
+      </table>
+      <div class="sum" id="walSum">金額 0 元</div>
       <label class="lbl">科目（必選）</label>
       <div class="chips cats" id="walCats"></div>
       <label class="lbl" for="walNote">用途（付給誰、買什麼）</label>
@@ -191,7 +195,12 @@
     </div>
     <div class="bal" id="walCount" hidden>
       <b style="font-size:17px">對帳：身上實際有多少倉管零用金？</b><small>只算曾怡菁撥給你的零用金，不含還沒交的客戶帳款。</small>
-      <div class="count" style="margin-top:8px"><input id="walReal" type="number" inputmode="numeric" placeholder="金額"> 元 <button id="walCountGo" class="second" style="margin-top:0">回報</button></div>
+      <table class="bills" style="margin-top:8px">
+        <thead><tr><th>面額</th><th>實際張數</th><th>帳上</th></tr></thead>
+        <tbody id="walCountRows"></tbody>
+      </table>
+      <div class="sum" id="walCountSum"></div>
+      <button id="walCountGo">回報</button>
     </div>
     <div id="walFixBox" class="bal" hidden>
       <b id="walFixTitle"></b>
@@ -201,7 +210,7 @@
     <div class="recent" id="walPend"></div>
     <div class="recent" id="walRecent"></div>
   </section>
-  <p style="margin-top:32px;font-size:12px;color:#aaa">打卡頁版本 14</p>
+  <p style="margin-top:32px;font-size:12px;color:#aaa">打卡頁版本 15</p>
 </main>
 <script>
   // 一打開就看網址是哪一頁（LINE 第一次開會把參數包在 liff.state 裡），不是打卡就先藏起打卡畫面，避免先閃「上班打卡」
@@ -703,7 +712,7 @@
       return;
     }
     $('cashBal').textContent = fmt(cashInfo.balance);
-    $('cashHave').textContent = cashInfo.denoms.map((d, i) => d + '×' + cashInfo.counts[i]).join('　') + '　｜　倉管零用金 ' + fmt(cashInfo.walletBalance) + ' 元';
+    $('cashHave').textContent = cashInfo.denoms.map((d, i) => d + '×' + cashInfo.counts[i]).join('　') + '\n倉管零用金 ' + fmt(cashInfo.walletBalance) + ' 元　｜　公司零用金合計 ' + fmt(cashInfo.balance + cashInfo.walletBalance) + ' 元';
     $('cashWarn').hidden = !cashInfo.needUpload;
     $('cashWarn').textContent = '⚠️ 結餘超過 ' + fmt(cashInfo.limit) + ' 元，請上繳 ' + fmt(cashInfo.upload) + ' 元給老闆，交完選「上繳老闆」登記。';
     const tbody = $('cashRows'); tbody.innerHTML = '';
@@ -857,8 +866,37 @@
     $('walGo').textContent = t === 'collect' ? '登記收到帳款' : '登記支出';
     $('walPhotoBtn').textContent = walPhoto ? '📷 重拍' : t === 'collect' ? '📷 拍收款單／簽收單' : '📷 拍收據';
   }
+  const walIn = [], walOut = [], walCnt = [];
+  function walNet() { return walInfo.denoms.map((d, i) => (Number(walIn[i].value) || 0) - (Number(walOut[i].value) || 0)); }
+  function walUpdate() {
+    const amt = walNet().reduce((s, c, i) => s + c * walInfo.denoms[i], 0);
+    $('walSum').innerHTML = '';
+    $('walSum').appendChild(el('span', amt < 0 ? 'err' : '', '支出 ' + fmt(-amt) + ' 元　→　結餘 ' + fmt(walInfo.balance + amt) + ' 元'));
+  }
+  function walCountUpdate() {
+    const a = walCnt.map((e) => (e.value === '' ? NaN : Number(e.value)));
+    const total = a.reduce((s, c, i) => s + (isNaN(c) ? 0 : c * walInfo.denoms[i]), 0);
+    $('walCountSum').textContent = '已填 ' + a.filter((x) => !isNaN(x)).length + '/7 種，實際合計 ' + fmt(total) + ' 元（帳上 ' + fmt(walInfo.balance) + ' 元）';
+  }
+  function renderWalRows() {
+    const u = (i) => (i < 3 ? ' 張' : ' 枚');
+    const tb = $('walRows'); tb.innerHTML = ''; walIn.length = 0; walOut.length = 0;
+    const cb = $('walCountRows'); cb.innerHTML = ''; walCnt.length = 0;
+    walInfo.denoms.forEach((d, i) => {
+      const tr = el('tr'); const a = stepper(walUpdate), b = stepper(walUpdate);
+      walIn.push(a.input); walOut.push(b.input);
+      const c2 = el('td'), c3 = el('td'); c2.appendChild(a.box); c3.appendChild(b.box);
+      tr.append(el('td', 'd', d + ' 元'), c2, c3, el('td', 'have', walInfo.counts[i] + u(i))); tb.appendChild(tr);
+      const tr2 = el('tr'); const k = stepper(walCountUpdate); walCnt.push(k.input);
+      const k2 = el('td'); k2.appendChild(k.box);
+      tr2.append(el('td', 'd', d + ' 元'), k2, el('td', 'have', walInfo.allCounted ? walInfo.counts[i] + u(i) : '—')); cb.appendChild(tr2);
+    });
+    walUpdate(); walCountUpdate();
+  }
   function renderWallet() {
     $('walBal').textContent = fmt(walInfo.balance);
+    $('walHave').textContent = walInfo.denoms.map((d, i) => d + '×' + walInfo.counts[i]).join('　');
+    renderWalRows();
     $('walTabs').hidden = !walInfo.canAdd;
     if (!walInfo.canAdd) { ['walSpend', 'walCollect', 'walCount', 'walPhotoBox'].forEach((id) => { $(id).hidden = true; }); }
     renderWalCats();
@@ -887,7 +925,7 @@
     renderWallet();
   }
   function walReset() {
-    ['walAmt', 'walNote', 'walReal', 'walCust', 'walColAmt', 'walColNote', 'walFixReason'].forEach((id) => { $(id).value = ''; });
+    ['walNote', 'walCust', 'walColAmt', 'walColNote', 'walFixReason'].forEach((id) => { $(id).value = ''; });
     walPhoto = ''; walCat = ''; walCustCode = ''; $('walPrev').hidden = true; $('walFixBox').hidden = true;
   }
   async function startWallet() {
@@ -902,7 +940,6 @@
       const qt = new URLSearchParams(location.search).get('type');
       if (walInfo && walInfo.canAdd) setWalTab(walInfo.needOpening ? 'count' : qt === 'collect' ? 'collect' : qt === 'count' ? 'count' : 'spend');
       if (walInfo && walInfo.canAdd && walInfo.needOpening) show('第一次使用：請先填你現在身上有多少公司零用金，當作期初金額。');
-      if (qt === 'count') $('walReal').focus();
     } catch (e) {
       show('載入失敗，請關掉後重新開啟。', 'err');
     }
@@ -923,10 +960,14 @@
       return cashCall({ action: 'walletCollect', customer: walCustCode, customerName: $('walCust').value.trim(), amount: Number($('walColAmt').value),
         note: $('walColNote').value.trim(), photo: walPhoto }, $('walGo'), after);
     }
-    cashCall({ action: 'walletAdd', amount: Number($('walAmt').value), cat: walCat, note: $('walNote').value.trim(), photo: walPhoto }, $('walGo'), after);
+    cashCall({ action: 'walletAdd', counts: walNet(), cat: walCat, note: $('walNote').value.trim(), photo: walPhoto }, $('walGo'), after);
   });
-  $('walCountGo').addEventListener('click', () => cashCall({ action: 'walletCount', amount: Number($('walReal').value) }, $('walCountGo'),
-    async () => { walReset(); await loadWallet(); setWalTab('spend'); }));
+  $('walCountGo').addEventListener('click', () => {
+    const a = walCnt.map((e) => (e.value === '' ? NaN : Number(e.value)));
+    if (a.some((x) => isNaN(x))) return show('每種面額都要填（沒有就填 0）', 'err');
+    cashCall({ action: 'walletCount', counts: a }, $('walCountGo'),
+    async () => { walReset(); await loadWallet(); setWalTab('spend'); });
+  });
   $('walFixCancel').addEventListener('click', () => { $('walFixBox').hidden = true; });
   $('walFixGo').addEventListener('click', () => cashCall({ action: 'walletCorrect', row: walFixRow, reason: $('walFixReason').value.trim() }, $('walFixGo'),
     async () => { walReset(); await loadWallet(); setWalTab(walTab); }));
