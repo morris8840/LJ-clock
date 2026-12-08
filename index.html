@@ -141,7 +141,7 @@
       <button id="countOpen" class="second">🧮 盤點錢箱</button>
       <div class="row2" id="ownerBox" hidden style="margin-top:12px">
         <button id="askUpload" class="second">📣 請曾怡菁上繳</button>
-        <button id="seeWallet" class="second">🚚 看宏德錢包</button>
+        <button id="seeWallet" class="second">🚚 看倉管零用金</button>
       </div>
     </div>
     <div id="countBox" hidden>
@@ -162,7 +162,7 @@
     <div class="recent" id="cashRecent"></div>
   </section>
   <section id="wallet" hidden>
-    <div class="bal"><span id="walName"></span>錢包結餘　<b id="walBal">—</b> 元<small>會計撥給你的零用金，付油錢、運費等用。</small></div>
+    <div class="bal">倉管零用金結餘　<b id="walBal">—</b> 元<small>曾怡菁撥給倉管的零用金，付油錢、運費等用；超過 3,000 元，多的要交回曾怡菁。</small></div>
     <div class="types" id="walTabs" style="grid-template-columns:repeat(3,1fr)">
       <button data-w="spend" class="on">登記支出</button><button data-w="collect">收到帳款</button><button data-w="count">對帳</button>
     </div>
@@ -175,7 +175,7 @@
       <input id="walNote" class="txt" maxlength="40" placeholder="例如：中油加油、新竹運費">
     </div>
     <div id="walCollect" hidden>
-      <div class="bal" style="background:#fff7e6">收到客戶的錢先在這裡登記，再交給曾怡菁，她點選後就銷帳。<b style="font-size:15px;display:block">這筆不會算進你的錢包。</b></div>
+      <div class="bal" style="background:#fff7e6">收到客戶的錢先在這裡登記，再交給曾怡菁，她點選後就銷帳。<b style="font-size:15px;display:block">這筆不會算進倉管零用金。</b></div>
       <label class="lbl" for="walCust">客戶（正航客戶快選，找不到就直接打字）</label>
       <div class="pick"><input id="walCust" class="txt" placeholder="打名稱或編號，例如：廷豐" autocomplete="off"><div class="plist" id="walCustList" hidden></div></div>
       <label class="lbl" for="walColAmt">收到金額（元）</label>
@@ -190,7 +190,7 @@
       <button id="walGo" style="margin-top:14px">登記支出</button>
     </div>
     <div class="bal" id="walCount" hidden>
-      <b style="font-size:17px">對帳：身上實際有多少零用金？</b><small>只算會計撥給你的零用金，不含還沒交的客戶帳款。</small>
+      <b style="font-size:17px">對帳：身上實際有多少倉管零用金？</b><small>只算曾怡菁撥給你的零用金，不含還沒交的客戶帳款。</small>
       <div class="count" style="margin-top:8px"><input id="walReal" type="number" inputmode="numeric" placeholder="金額"> 元 <button id="walCountGo" class="second" style="margin-top:0">回報</button></div>
     </div>
     <div id="walFixBox" class="bal" hidden>
@@ -201,7 +201,7 @@
     <div class="recent" id="walPend"></div>
     <div class="recent" id="walRecent"></div>
   </section>
-  <p style="margin-top:32px;font-size:12px;color:#aaa">打卡頁版本 13</p>
+  <p style="margin-top:32px;font-size:12px;color:#aaa">打卡頁版本 14</p>
 </main>
 <script>
   // 一打開就看網址是哪一頁（LINE 第一次開會把參數包在 liff.state 裡），不是打卡就先藏起打卡畫面，避免先閃「上班打卡」
@@ -211,7 +211,7 @@
     const inner = new URLSearchParams(st.indexOf('?') !== -1 ? st.slice(st.indexOf('?') + 1) : st);
     const mode = qs.get('mode') || inner.get('mode');
     const duty = qs.get('duty') || inner.get('duty');
-    const titles = { cash: '立隼企業 零用金', wallet: '立隼企業 司機錢包', leave: '立隼企業 請假月曆', calendar: '立隼企業 請假月曆' };
+    const titles = { cash: '立隼企業 零用金', wallet: '立隼企業 倉管零用金', leave: '立隼企業 請假月曆', calendar: '立隼企業 請假月曆' };
     if (!titles[mode] && !duty) return;
     ['kind', 'clock', 'go'].forEach((id) => { document.getElementById(id).hidden = true; });
     document.querySelector('h1').textContent = titles[mode] || '立隼企業 值日拍照';
@@ -640,8 +640,8 @@
     $('cashWallet').checked = false;
     $('cashWalletBox').hidden = t !== '支出';
     $('cashWalletLbl').textContent = t === '支出'
-      ? '撥給' + short + '錢包（' + short + '目前 ' + fmt(cashInfo.walletBalance) + ' 元）'
-      : short + '退回零用金（從' + short + '錢包扣掉）';
+      ? '撥給倉管零用金（目前 ' + fmt(cashInfo.walletBalance) + ' 元）'
+      : '倉管退回零用金（從倉管零用金扣掉）';
     if (!cashInfo.full) $('cashWalletBox').hidden = true;
     $('incTypes').hidden = t !== '收入';
     $('custBox').hidden = true;
@@ -703,7 +703,7 @@
       return;
     }
     $('cashBal').textContent = fmt(cashInfo.balance);
-    $('cashHave').textContent = cashInfo.denoms.map((d, i) => d + '×' + cashInfo.counts[i]).join('　') + '　｜　' + cashInfo.driver.slice(-2) + '錢包 ' + fmt(cashInfo.walletBalance) + ' 元';
+    $('cashHave').textContent = cashInfo.denoms.map((d, i) => d + '×' + cashInfo.counts[i]).join('　') + '　｜　倉管零用金 ' + fmt(cashInfo.walletBalance) + ' 元';
     $('cashWarn').hidden = !cashInfo.needUpload;
     $('cashWarn').textContent = '⚠️ 結餘超過 ' + fmt(cashInfo.limit) + ' 元，請上繳 ' + fmt(cashInfo.upload) + ' 元給老闆，交完選「上繳老闆」登記。';
     const tbody = $('cashRows'); tbody.innerHTML = '';
@@ -811,7 +811,7 @@
   $('cashGo').addEventListener('click', submitCash);
   $('cashWallet').addEventListener('change', () => {
     const short = cashInfo.driver.slice(-2);
-    if ($('cashWallet').checked) $('cashNote').value = cashType === '支出' ? short + '零用金' : short + '退回零用金';
+    if ($('cashWallet').checked) $('cashNote').value = cashType === '支出' ? '倉管零用金' : '倉管退回零用金';
     $('catBox').hidden = cashType !== '支出' || $('cashWallet').checked;
     cashUpdate();
   });
@@ -858,7 +858,6 @@
     $('walPhotoBtn').textContent = walPhoto ? '📷 重拍' : t === 'collect' ? '📷 拍收款單／簽收單' : '📷 拍收據';
   }
   function renderWallet() {
-    $('walName').textContent = walInfo.driver.slice(-2);
     $('walBal').textContent = fmt(walInfo.balance);
     $('walTabs').hidden = !walInfo.canAdd;
     if (!walInfo.canAdd) { ['walSpend', 'walCollect', 'walCount', 'walPhotoBox'].forEach((id) => { $(id).hidden = true; }); }
@@ -892,7 +891,7 @@
     walPhoto = ''; walCat = ''; walCustCode = ''; $('walPrev').hidden = true; $('walFixBox').hidden = true;
   }
   async function startWallet() {
-    document.querySelector('h1').textContent = '立隼企業 司機錢包';
+    document.querySelector('h1').textContent = '立隼企業 倉管零用金';
     ['kind', 'clock', 'go'].forEach((id) => { $(id).hidden = true; });
     $('wallet').hidden = false;
     $('wallet').parentNode.insertBefore($('status'), $('wallet').nextSibling);
