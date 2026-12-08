@@ -139,6 +139,10 @@
       <img id="cashPrev" alt="" hidden>
       <button id="cashGo" style="margin-top:14px">登記</button>
       <button id="countOpen" class="second">🧮 盤點錢箱</button>
+      <div class="row2" id="ownerBox" hidden style="margin-top:12px">
+        <button id="askUpload" class="second">📣 請曾怡菁上繳</button>
+        <button id="seeWallet" class="second">🚚 看宏德錢包</button>
+      </div>
     </div>
     <div id="countBox" hidden>
       <div class="bal"><b style="font-size:18px">🧮 盤點錢箱</b><small>請實際點一次錢箱，每種面額填張數（沒有就填 0），系統會和帳上比對。</small></div>
@@ -745,7 +749,9 @@
   }
   async function loadCash(keepType) {
     cashInfo = await callSystem({ action: 'cashInfo' });
+    if (!cashInfo.ok && cashInfo.wallet) { $('cash').hidden = true; return startWallet(); } // 司機從選單點「零用金」→ 錢包
     if (!cashInfo.ok) { $('cash').hidden = true; return show(cashInfo.message, 'err'); }
+    $('ownerBox').hidden = !cashInfo.owner;
     renderCash();
     const qt = new URLSearchParams(location.search).get('type');
     setCashType(keepType || (qt === 'upload' && cashInfo.full ? '上繳' : '收入'));
@@ -810,6 +816,8 @@
     $('cashCam').value = '';
   });
   $('countOpen').addEventListener('click', () => showCount(true));
+  $('askUpload').addEventListener('click', () => cashCall({ action: 'cashAskUpload' }, $('askUpload'), async () => {}));
+  $('seeWallet').addEventListener('click', () => { $('cash').hidden = true; startWallet(); });
   $('countBack').addEventListener('click', () => showCount(false));
   $('countGo').addEventListener('click', () => {
     const a = countActual();
