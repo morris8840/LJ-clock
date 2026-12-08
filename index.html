@@ -201,8 +201,22 @@
     <div class="recent" id="walPend"></div>
     <div class="recent" id="walRecent"></div>
   </section>
-  <p style="margin-top:32px;font-size:12px;color:#aaa">打卡頁版本 12</p>
+  <p style="margin-top:32px;font-size:12px;color:#aaa">打卡頁版本 13</p>
 </main>
+<script>
+  // 一打開就看網址是哪一頁（LINE 第一次開會把參數包在 liff.state 裡），不是打卡就先藏起打卡畫面，避免先閃「上班打卡」
+  (function () {
+    const qs = new URLSearchParams(location.search);
+    const st = qs.get('liff.state') || '';
+    const inner = new URLSearchParams(st.indexOf('?') !== -1 ? st.slice(st.indexOf('?') + 1) : st);
+    const mode = qs.get('mode') || inner.get('mode');
+    const duty = qs.get('duty') || inner.get('duty');
+    const titles = { cash: '立隼企業 零用金', wallet: '立隼企業 司機錢包', leave: '立隼企業 請假月曆', calendar: '立隼企業 請假月曆' };
+    if (!titles[mode] && !duty) return;
+    ['kind', 'clock', 'go'].forEach((id) => { document.getElementById(id).hidden = true; });
+    document.querySelector('h1').textContent = titles[mode] || '立隼企業 值日拍照';
+  })();
+</script>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <script>
   // 這兩個值不是密碼，可以公開：LIFF ID 是打卡頁的編號，網址是系統收打卡資料的地方
